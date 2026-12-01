@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: sillage-exquis
+    runtime: python
+    plan: starter
+    region: frankfurt
+    buildCommand: python -m zipfile -e pages-et-photos.zip . && pip install -r requirements.txt
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT hebergement:app
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    disk:
+      name: inventaire
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: SILLAGE_DB
+        value: /var/data/sillage.sqlite3
+      - key: SILLAGE_ADMIN_PASSWORD
+        sync: false
